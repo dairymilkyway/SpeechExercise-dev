@@ -117,10 +117,6 @@ const ExerciseResults = ({ results, onNewExercise, onRetry }) => {
             <span className="stat-label">Time Used:</span>
             <span className="stat-value">{formatTime(totalTime)}</span>
           </div>
-          <div className="stat-item">
-            <span className="stat-label">Time Limit:</span>
-            <span className="stat-value">{formatTime(exercise.timeLimit)}</span>
-          </div>
           {bestAttempt && (
             <div className="stat-item">
               <span className="stat-label">Best Attempt Duration:</span>

@@ -37,6 +37,28 @@ const SpeechExercise = ({ exercise, onBack, onComplete }) => {
     };
   }, []);
 
+  // TODO: Add auto-stop functionality later
+  // useEffect(() => {
+  //   if (transcript && !isListening && currentAttempt && !currentAttempt.completed && phase === 'practicing') {
+  //     console.log('Auto-stopping recording due to transcript received:', transcript);
+  //     setTimeout(() => {
+  //       handleStopRecording();
+  //     }, 500);
+  //   }
+  // }, [transcript, isListening, currentAttempt, phase]);
+
+  // Auto-redirect when "Recording Complete - Processing Results..." is shown
+  useEffect(() => {
+    if (transcript && !isListening && currentAttempt && phase === 'practicing') {
+      console.log('Auto-completing exercise after transcript received');
+      
+      // Auto-redirect to results after 3-5 seconds
+      redirectRef.current = setTimeout(() => {
+        handleStopRecording();
+      }, 4000); // 4 seconds to show the "Processing Results" message
+    }
+  }, [transcript, isListening, currentAttempt, phase]);
+
   const startCountdown = () => {
     setIsCountingDown(true);
     setCountdown(3);
@@ -84,6 +106,7 @@ const SpeechExercise = ({ exercise, onBack, onComplete }) => {
     const duration = currentAttempt ? (endTime - currentAttempt.startTime) / 1000 : 0;
     
     stopListening();
+    setIsProcessing(true);
     
     if (transcript && currentAttempt) {
       const accuracy = calculateAccuracy(exercise.targetText, transcript);
@@ -96,13 +119,28 @@ const SpeechExercise = ({ exercise, onBack, onComplete }) => {
         completed: true
       };
       
-      setAttempts(prev => [...prev, newAttempt]);
+      setAttempts(prev => {
+        const updatedAttempts = [...prev, newAttempt];
+        
+        // Auto-redirect to results after 3 seconds
+        redirectRef.current = setTimeout(() => {
+          const totalTime = startTime ? (Date.now() - startTime) / 1000 : 30;
+          const bestAttempt = updatedAttempts.length > 0 ? updatedAttempts[updatedAttempts.length - 1] : null;
+          
+          const results = {
+            exercise,
+            attempts: updatedAttempts,
+            bestAttempt,
+            totalTime,
+            completed: true
+          };
+          
+          onComplete(results);
+        }, 3000);
+        
+        return updatedAttempts;
+      });
       setCurrentAttempt(null);
-      
-      // Automatically complete exercise after showing accuracy for 2 seconds
-      setTimeout(() => {
-        handleCompleteExercise();
-      }, 2000);
     }
   };
 
@@ -182,8 +220,7 @@ const SpeechExercise = ({ exercise, onBack, onComplete }) => {
               <li>Speak clearly and at a natural pace</li>
               <li>Your accuracy will be tracked in real-time</li>
               <li>Click "Stop Recording" when you're done with an attempt</li>
-              <li>Practice as many times as you want</li>
-              <li>Click "Complete Exercise" when you're satisfied</li>
+              <li>Exercise will complete automatically after recording</li>
             </ol>
           </div>
         </div>
@@ -258,9 +295,11 @@ const SpeechExercise = ({ exercise, onBack, onComplete }) => {
               )}
             </div>
 
-            <div className={`status-indicator ${isListening ? 'listening' : ''}`}>
-              {isListening ? '🔴 Recording...' : '⚪ Ready to record'}
-            </div>
+            {!transcript && (
+              <div className={`status-indicator ${isListening ? 'listening' : ''}`}>
+                {isListening ? '🔴 Recording...' : isCountingDown ? '⏰ Get Ready...' : '🔄 Initializing...'}
+              </div>
+            )}
 
             {isListening && transcript && (
               <div className="live-accuracy" 
@@ -300,14 +339,6 @@ const SpeechExercise = ({ exercise, onBack, onComplete }) => {
             </div>
           )}
         </div>
-
-        <button 
-          onClick={handleCompleteExercise} 
-          className="complete-btn"
-          disabled={attempts.length === 0}
-        >
-          ✅ Complete Exercise
-        </button>
 
         {isCountingDown && (
           <div className="countdown-overlay">

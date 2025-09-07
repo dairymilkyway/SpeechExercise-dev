@@ -115,9 +115,6 @@ const ExerciseSelector = ({ onSelectExercise }) => {
                 <strong>Type:</strong> {typeDisplayNames[exercise.type]}
               </div>
               <div className="detail-item">
-                <strong>Time Limit:</strong> {exercise.timeLimit}s
-              </div>
-              <div className="detail-item">
                 <strong>Focus:</strong> {exercise.focusPoints.join(', ')}
               </div>
             </div>

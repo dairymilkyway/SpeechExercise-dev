@@ -26,6 +26,7 @@ const SpeechExerciseApp = () => {
   };
 
   const handleExerciseComplete = (results) => {
+    console.log('handleExerciseComplete called with:', results);
     setExerciseResults(results);
     
     // Update user progress
@@ -44,6 +45,7 @@ const SpeechExerciseApp = () => {
       };
     });
     
+    console.log('Setting currentView to results');
     setCurrentView('results');
   };
 
@@ -89,6 +91,7 @@ const SpeechExerciseApp = () => {
 
   return (
     <div className="speech-exercise-app">
+      {console.log('Current view:', currentView, 'Selected exercise:', selectedExercise, 'Exercise results:', exerciseResults)}
       <header className="app-header">
         <h1>🎯 Voice Accuracy Trainer</h1>
         <p className="app-description">
