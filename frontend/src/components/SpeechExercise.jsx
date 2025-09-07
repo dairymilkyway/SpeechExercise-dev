@@ -31,6 +31,9 @@ const SpeechExercise = ({ exercise, onBack, onComplete }) => {
       if (countdownRef.current) {
         clearInterval(countdownRef.current);
       }
+      if (redirectRef.current) {
+        clearTimeout(redirectRef.current);
+      }
     };
   }, []);
 
